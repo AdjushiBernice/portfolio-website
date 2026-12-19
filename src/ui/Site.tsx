@@ -327,8 +327,8 @@ export function Site() {
             <h1>Hi, I'm Favour</h1>
             <p className="hero-role">Frontend Engineer</p>
             <p className="hero-summary">
-              Building scalable, high-performance web applications and
-              intuitive digital experiences.
+              Building scalable, high-performance web applications and intuitive
+              digital experiences.
             </p>
             <ul className="hero-stack" aria-label="Technology stack">
               <li>React</li>

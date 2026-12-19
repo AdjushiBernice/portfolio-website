@@ -45,8 +45,8 @@ export const PROJECTS: Project[] = [
 - Built referral management workflows.
 - Integrated API-driven transaction and bills functionality.
   - Developed content scheduling and SMS provider management interfaces.`,
-    engineering: "Reusable components, API integration, application state, data-driven interfaces and maintainable frontend architecture.",
-
+    engineering:
+      "Reusable components, API integration, application state, data-driven interfaces and maintainable frontend architecture.",
   },
   {
     id: "cloud-clinic",
@@ -306,7 +306,7 @@ export const BIO = [
   "I'm a Frontend Engineer with 6+ years of experience building responsive, scalable and user-focused web applications.",
   "My work spans fintech, healthcare and business applications, where I've contributed to complex product workflows, API integrations, reusable component systems and data-driven interfaces.",
   "I enjoy solving engineering problems that go beyond the UI — from structuring frontend architecture and managing application state to improving performance, maintainability and user experience.",
-  "I enjoy solving engineering problems that go beyond the UI — from structuring frontend architecture and managing application state to improving performance, maintainability and user experience."
+  "I enjoy solving engineering problems that go beyond the UI — from structuring frontend architecture and managing application state to improving performance, maintainability and user experience.",
 ];
 
 export function projectById(id: string) {
