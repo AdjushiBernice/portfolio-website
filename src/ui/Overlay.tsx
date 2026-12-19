@@ -496,7 +496,7 @@ function ContactPanel() {
           <a href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a>
         </p>
       ))}
-      <p>{PROFILE.address}</p>
+      <p>{PROFILE.city}</p>
       <div className="boot-actions">
         <a
           className="solid"

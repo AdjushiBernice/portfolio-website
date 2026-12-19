@@ -6,7 +6,12 @@ export function ProjectDetails({ project }: { project: Project }) {
     .map((item) => item.trim().replace(/^[-*]\s*/, ""))
     .filter(Boolean);
 
-  if (!contributions?.length && !project.engineering) return null;
+  if (
+    !contributions?.length &&
+    !project.engineering &&
+    !project.technologies?.length
+  )
+    return null;
 
   return (
     <div className="project-details">
@@ -24,6 +29,16 @@ export function ProjectDetails({ project }: { project: Project }) {
         <section className="project-detail">
           <h4>Engineering focus</h4>
           <p>{project.engineering}</p>
+        </section>
+      )}
+      {project.technologies && project.technologies.length > 0 && (
+        <section className="project-detail">
+          <h4>Technologies</h4>
+          <ul className="technology-list">
+            {project.technologies.map((technology) => (
+              <li key={technology}>{technology}</li>
+            ))}
+          </ul>
         </section>
       )}
     </div>

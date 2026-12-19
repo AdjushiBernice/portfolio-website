@@ -2,7 +2,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type FormEvent,
 } from "react";
 import { createPortal } from "react-dom";
@@ -14,8 +13,7 @@ import {
   PROFILE,
   PROJECTS,
   SERVICES,
-  SKILLS,
-  // WORDS,
+  SKILL_GROUPS,
 } from "../content";
 import { unlockAudio } from "../audio";
 import { OrbitHero, type OrbitMotion } from "../scene/OrbitHero";
@@ -38,8 +36,8 @@ function takePortfolioAnchor() {
 
 const LINKS = [
   ["about", "About"],
-  ["services", "Services"],
-  ["work", "Work"],
+  ["toolkit", "Expertise"],
+  ["work", "Projects"],
   ["experience", "Experience"],
   ["contact", "Contact"],
 ] as const;
@@ -58,28 +56,9 @@ export function Site() {
   const [current, setCurrent] = useState("top");
   const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState(false);
-  const [pinWork, setPinWork] = useState(
-    () =>
-      window.matchMedia("(min-width: 980px)").matches &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  const cursor = useRef<HTMLDivElement>(null);
-  const copyRef = useRef<HTMLDivElement>(null);
-  const cueRef = useRef<HTMLParagraphElement>(null);
-  const motion = useRef<OrbitMotion>({ yaw: 0, scroll: 0, dragging: false });
-  const pinWorkRef = useRef(pinWork);
-  pinWorkRef.current = pinWork;
+  const motion = useRef<OrbitMotion>({ yaw: 0, dragging: false });
   const dragX = useRef(0);
   const project = PROJECTS[index];
-
-  // useEffect(() => {
-  //   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  //   const id = window.setInterval(
-  //     () => setWord((item) => (item + 1) % WORDS.length),
-  //     2200,
-  //   );
-  //   return () => window.clearInterval(id);
-  // }, []);
 
   useEffect(() => {
     const id = takePortfolioAnchor();
@@ -100,79 +79,14 @@ export function Site() {
   }, []);
 
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 980px)");
-    const onChange = () => {
-      const reduce = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      setPinWork(wide.matches && !reduce);
-    };
-    wide.addEventListener("change", onChange);
-    return () => wide.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
     const root = scroller.current;
-    const dot = cursor.current;
     if (!root) return;
     const onScroll = () => {
-      const top = root.scrollTop;
-      setSolidNav(top > 20);
-      motion.current.scroll = top;
-      const progress = Math.min(top / Math.max(root.clientHeight, 1), 1);
-      if (copyRef.current) {
-        copyRef.current.style.transform = `translate3d(0, ${-progress * 110}px, 0)`;
-        copyRef.current.style.opacity = String(1 - progress * 0.92);
-      }
-      if (cueRef.current)
-        cueRef.current.style.opacity = String(1 - Math.min(progress * 2.2, 1));
-      root.querySelectorAll<HTMLElement>(".deck-c").forEach((card) => {
-        const next = card.nextElementSibling;
-        if (
-          !(next instanceof HTMLElement) ||
-          !next.classList.contains("deck-c")
-        ) {
-          card.style.setProperty("--sink", "0");
-          return;
-        }
-        const box = card.getBoundingClientRect();
-        const follow = next.getBoundingClientRect();
-        const overlap = box.bottom - follow.top;
-        const sink = Math.min(
-          1,
-          Math.max(0, overlap / Math.max(box.height, 1)),
-        );
-        card.style.setProperty("--sink", sink.toFixed(3));
-      });
-      const pin = document.getElementById("work");
-      if (pinWorkRef.current && pin) {
-        const start =
-          pin.getBoundingClientRect().top -
-          root.getBoundingClientRect().top +
-          root.scrollTop;
-        const span = pin.offsetHeight - root.clientHeight;
-        const local = root.scrollTop - start;
-        if (local >= 0 && local <= span) {
-          const next = Math.min(
-            PROJECTS.length - 1,
-            Math.max(
-              0,
-              Math.floor((local / Math.max(span, 1)) * PROJECTS.length),
-            ),
-          );
-          setIndex((current) => (current === next ? current : next));
-        }
-      }
-    };
-    const onMove = (event: PointerEvent) => {
-      if (!dot) return;
-      dot.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
+      setSolidNav(root.scrollTop > 20);
     };
     root.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("pointermove", onMove);
     return () => {
       root.removeEventListener("scroll", onScroll);
-      window.removeEventListener("pointermove", onMove);
     };
   }, []);
 
@@ -263,7 +177,6 @@ export function Site() {
         />
       </div>
       <div className="site" ref={scroller} id="top">
-        {createPortal(<div className="cursor" ref={cursor} />, document.body)}
         <a className="skip" href="#about">
           Skip to content
         </a>
@@ -273,12 +186,13 @@ export function Site() {
           <a className="logo" href="#top" onClick={() => setOpen(false)}>
             FA
           </a>
-          <nav aria-label="Page">
+          <nav id="site-navigation" aria-label="Page">
             {LINKS.map(([id, label], item) => (
               <a
                 key={id}
                 href={`#${id}`}
                 className={current === id ? "current" : ""}
+                aria-current={current === id ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
                 <span>{pad(item + 1)}</span>
@@ -286,12 +200,11 @@ export function Site() {
               </a>
             ))}
           </nav>
-          <button type="button" className="cab" onClick={enterCity}>
-            Take the cab
-          </button>
           <button
             type="button"
             className="nav-toggle"
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-controls="site-navigation"
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
@@ -320,15 +233,15 @@ export function Site() {
             motion.current.dragging = false;
           }}
         >
-          <div className="stage-copy" ref={copyRef}>
+          <div className="stage-copy">
             <p className="live-pill">
               <i /> Available for new work
             </p>
-            <h1>Hi, I'm Favour</h1>
-            <p className="hero-role">Frontend Engineer</p>
+            <h1>Hi, I'm Favour.</h1>
+            <p className="hero-role">{PROFILE.role}</p>
             <p className="hero-summary">
-              Building scalable, high-performance web applications and intuitive
-              digital experiences.
+              I build scalable, high-performance web applications and intuitive
+              digital experiences for complex products.
             </p>
             <ul className="hero-stack" aria-label="Technology stack">
               <li>React</li>
@@ -338,22 +251,22 @@ export function Site() {
               <li>React Native</li>
             </ul>
             <div className="boot-actions">
-              <button type="button" className="pill-cta" onClick={enterCity}>
-                Take the cab
-              </button>
-              <a href="#work">See the work</a>
+              <a className="solid" href="#work">
+                Explore My Work
+              </a>
+              <a href={PROFILE.resume} download>
+                Download CV
+              </a>
+              <a href={PROFILE.linkedin} target="_blank" rel="noreferrer">
+                LinkedIn
+              </a>
             </div>
-            <p className="where">{PROFILE.city} · Scroll turns the orbit</p>
-            <button
-              type="button"
-              className="orbit-label"
-              onClick={() => showProject(index)}
-            >
-              {pad(index + 1)} {project.name}
-            </button>
+            <p className="where">
+              {PROFILE.city} · Available for remote opportunities
+            </p>
           </div>
-          <p className="scroll-cue" ref={cueRef}>
-            Scroll
+          <p className="scroll-cue">
+            Scroll to explore
           </p>
         </section>
 
@@ -377,10 +290,10 @@ export function Site() {
               <p className="kicker">Who I am</p>
               <h3>{PROFILE.name}</h3>
               <p className="place">{PROFILE.city}</p>
-              {BIO.slice(0, 2).map((line) => (
+              {BIO.map((line) => (
                 <Scrub key={line} text={line} />
               ))}
-              <ol className="roles">
+              {/* <ol className="roles">
                 {JOBS.map((job, item) => (
                   <li key={job.id}>
                     <span>{pad(item + 1)}</span>
@@ -391,7 +304,7 @@ export function Site() {
                     <em>{job.dates}</em>
                   </li>
                 ))}
-              </ol>
+              </ol> */}
               <div className="boot-actions">
                 <a className="solid" href="#contact">
                   Start a project
@@ -415,147 +328,120 @@ export function Site() {
                 <dd>Where the work is based</dd>
               </div>
               <div>
-                <dt>Full stack</dt>
-                <dd>The screen and the server</dd>
+                <dt>UI + APIs</dt>
+                <dd>From interface to integration</dd>
               </div>
             </dl>
           </div>
         </section>
 
-        <section className="block toolkit" aria-labelledby="toolkit-title">
+        <section
+          className="block toolkit"
+          id="toolkit"
+          aria-labelledby="toolkit-title"
+        >
           <div className="wrap block-head">
-            <p className="eyebrow">Toolkit</p>
-            <h2 id="toolkit-title">One set of tools, used on the work.</h2>
+            <p className="eyebrow">Technical expertise</p>
+            <h2 id="toolkit-title">A practical, production-minded toolkit.</h2>
             <p className="lede">
-              The stack behind the projects on this page, from the interface
-              through to the data.
+              Tools and technologies used across product interfaces, APIs, and
+              application systems.
             </p>
           </div>
-          <ul className="sr-only">
-            {SKILLS.map((skill) => (
-              <li key={skill}>{skill}</li>
+          <div className="wrap skill-grid">
+            {SKILL_GROUPS.map((group) => (
+              <section className="skill-group" key={group.title}>
+                <h3>{group.title}</h3>
+                <ul>
+                  {group.skills.map((skill) => (
+                    <li key={skill}>{skill}</li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
-          <div className="marquee" aria-hidden="true">
-            <div className="marquee-track">
-              {[...SKILLS, ...SKILLS].map((skill, item) => (
-                <span key={`${skill}-${item}`}>{skill}</span>
-              ))}
-            </div>
           </div>
         </section>
 
         <section className="block" id="services">
           <div className="wrap block-head">
-            <p className="eyebrow">Services · {pad(SERVICES.length)}</p>
-            <h2>What I can build with you.</h2>
+            <p className="eyebrow">How I contribute</p>
+            <h2>What I bring to a product team.</h2>
           </div>
-          <div className="deck wrap">
+          <div className="expertise-grid wrap">
             {SERVICES.map((service, item) => (
               <article
-                className="deck-c"
+                className="expertise-card"
                 key={service.title}
-                style={{ "--i": item } as CSSProperties}
               >
-                <div className="deck-in">
-                  <div>
-                    <p className="kicker">
-                      0{item + 1} / 0{SERVICES.length}
-                    </p>
-                    <h3>{service.title}</h3>
-                    <Scrub text={service.summary} />
-                    <a href="#contact">Talk about this</a>
-                  </div>
-                  <div className="deck-side">
-                    <p className="deck-num" aria-hidden="true">
-                      0{item + 1}
-                    </p>
-                    <p className="kicker">What's included</p>
-                    <ul>
-                      {service.includes.map((line) => (
-                        <li key={line}>{line}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                <p className="kicker">0{item + 1}</p>
+                <h3>{service.title}</h3>
+                <p>{service.summary}</p>
+                <ul>
+                  {service.includes.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
               </article>
             ))}
           </div>
         </section>
 
-        <section
-          className={`block pin${pinWork ? " is-pinned" : ""}`}
-          id="work"
-          style={pinWork ? { height: `${PROJECTS.length * 85}vh` } : undefined}
-        >
-          <div className="pin-in">
-            <div className="wrap pin-grid">
-              <div className="pin-card">
-                <div className="block-head work-head">
-                  <div>
-                    <p className="eyebrow">
-                      Selected work · {pad(PROJECTS.length)}
-                    </p>
-                    <h2>Work you can open.</h2>
-                  </div>
-                  <div className="work-nav">
-                    <button
-                      type="button"
-                      aria-label="Previous project"
-                      onClick={() =>
-                        setIndex(
-                          (item) =>
-                            (item - 1 + PROJECTS.length) % PROJECTS.length,
-                        )
-                      }
-                    >
-                      ←
-                    </button>
-                    <span>
-                      {pad(index + 1)} / {pad(PROJECTS.length)}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="Next project"
-                      onClick={() =>
-                        setIndex((item) => (item + 1) % PROJECTS.length)
-                      }
-                    >
-                      →
-                    </button>
-                  </div>
+        <section className="block selected-work" id="work">
+          <div className="wrap">
+            <div className="block-head">
+              <p className="eyebrow">Selected projects · {pad(PROJECTS.length)}</p>
+              <h2>Selected work.</h2>
+              <p className="lede">
+                Product interfaces across fintech, healthcare, identity, and
+                service platforms.
+              </p>
+            </div>
+            <div className="work-layout">
+              <div className="project-panel">
+                <div className="project-meta">
+                  <p className="kicker">
+                    {pad(index + 1)} / {pad(PROJECTS.length)}
+                  </p>
+                  <span className="tag">{project.tag}</span>
                 </div>
-                <div className="pin-items">
-                  {PROJECTS.map((item, next) => (
-                    <article
-                      className={next === index ? "pin-item on" : "pin-item"}
-                      key={item.id}
+                <h3 className="work-title">{project.name}</h3>
+                <p className="project-summary">{project.summary}</p>
+                <ProjectDetails project={project} />
+                {project.url && (
+                  <div className="boot-actions">
+                    <a
+                      className="solid"
+                      href={project.url}
+                      target="_blank"
+                      rel="noreferrer"
                     >
-                      <p className="kicker">
-                        {pad(next + 1)} / {pad(PROJECTS.length)} · {item.tag}
-                      </p>
-                      <h3 className="work-title">{item.name}</h3>
-                      <p>{item.summary}</p>
-                      <ProjectDetails project={item} />
-                      <p className="tag">{item.tag}</p>
-                      {item.url && (
-                        <div className="boot-actions">
-                          <a
-                            className="solid"
-                            href={item.url}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Visit live
-                          </a>
-                        </div>
-                      )}
-                    </article>
-                  ))}
+                      View live project
+                    </a>
+                  </div>
+                )}
+                <div className="work-nav" aria-label="Project navigation">
+                  <button
+                    type="button"
+                    aria-label="Previous project"
+                    onClick={() =>
+                      setIndex(
+                        (item) => (item - 1 + PROJECTS.length) % PROJECTS.length,
+                      )
+                    }
+                  >
+                    ←
+                  </button>
+                  <span>
+                    {pad(index + 1)} / {pad(PROJECTS.length)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next project"
+                    onClick={() => setIndex((item) => (item + 1) % PROJECTS.length)}
+                  >
+                    →
+                  </button>
                 </div>
-                <p className="deck-num pin-odo" aria-hidden="true">
-                  {pad(index + 1)}
-                </p>
               </div>
               {project.url ? (
                 <a
@@ -563,11 +449,14 @@ export function Site() {
                   href={project.url}
                   target="_blank"
                   rel="noreferrer"
+                  aria-label={`Open ${project.name} live project`}
                 >
                   <img
                     key={project.id}
                     src={project.image}
-                    alt={`${project.name} homepage`}
+                    alt={`${project.name} project interface`}
+                    loading="lazy"
+                    decoding="async"
                   />
                 </a>
               ) : (
@@ -575,33 +464,26 @@ export function Site() {
                   <img
                     key={project.id}
                     src={project.image}
-                    alt={`${project.name} homepage`}
+                    alt={`${project.name} project interface`}
+                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
               )}
             </div>
-            <div className="pin-dock">
-              <div className="film" role="list">
-                {PROJECTS.map((item, next) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="listitem"
-                    aria-current={next === index}
-                    onClick={() => setIndex(next)}
-                  >
-                    <img src={item.image} alt="" />
-                    <span>
-                      {pad(next + 1)} {item.name}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <p className="hint-line">
-                {pinWork
-                  ? "Scroll moves through the work."
-                  : "Arrow keys move through the work."}
-              </p>
+            <div className="film" role="group" aria-label="Choose a project">
+              {PROJECTS.map((item, next) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={`Show ${item.name}`}
+                  aria-current={next === index ? "true" : undefined}
+                  onClick={() => setIndex(next)}
+                >
+                  <img src={item.image} alt="" loading="lazy" />
+                  <span>{item.name}</span>
+                </button>
+              ))}
             </div>
           </div>
         </section>
@@ -620,6 +502,16 @@ export function Site() {
                     <h3>{job.role}</h3>
                     <p className="place">{job.place}</p>
                     <Scrub text={job.summary} />
+                    {job.technologies && (
+                      <ul
+                        className="technology-list"
+                        aria-label={`${job.place} technologies`}
+                      >
+                        {job.technologies.map((technology) => (
+                          <li key={technology}>{technology}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </li>
               ))}
@@ -633,69 +525,6 @@ export function Site() {
                 </article>
               ))}
             </div>
-          </div>
-        </section>
-
-        <section className="block" id="studio">
-          <div className="wrap play">
-            <div>
-              <p className="eyebrow">The studio</p>
-              <h2>Step into the studio.</h2>
-              <Scrub text="A few rooms you can walk. The work is on the north wall, the jobs are to the east, two arcade machines sit to the west, and the south desk has the email and the CV. A gate in the back opens the city." />
-              <div className="boot-actions">
-                <button
-                  type="button"
-                  className="pill-cta"
-                  onClick={enterStudio}
-                >
-                  Enter the studio
-                </button>
-              </div>
-            </div>
-            <ol>
-              <li>
-                <strong>01 Projects</strong> Open a piece of work from the wall.
-              </li>
-              <li>
-                <strong>02 The jobs</strong> Cloud Clinic back to the first
-                role.
-              </li>
-              <li>
-                <strong>03 Arcade</strong> Orbit and Memory, on the machines.
-              </li>
-              <li>
-                <strong>04 The desk</strong> Email, phone, and the CV.
-              </li>
-            </ol>
-          </div>
-        </section>
-
-        <section className="block" id="cab">
-          <div className="wrap play">
-            <div>
-              <p className="eyebrow">The city</p>
-              <h2>Take the cab.</h2>
-              <Scrub text="A city you can drive. Passengers with somewhere to be, fares in naira, four districts, and a police force that notices bad driving." />
-              <div className="boot-actions">
-                <button type="button" className="pill-cta" onClick={enterCity}>
-                  Take the cab
-                </button>
-              </div>
-            </div>
-            <ol>
-              <li>
-                <strong>01 Fares</strong> Pick people up and drop them where
-                they asked.
-              </li>
-              <li>
-                <strong>02 Districts</strong> Clinic Row, Tech Quarter, Marina,
-                Ajah Market.
-              </li>
-              <li>
-                <strong>03 The police</strong> Heat rises when the driving gets
-                loud.
-              </li>
-            </ol>
           </div>
         </section>
 
@@ -721,7 +550,7 @@ export function Site() {
           <div className="wrap contact-grid">
             <div>
               <p className="eyebrow">Let's talk</p>
-              <h2>Tell me what you're building.</h2>
+              <h2>Let's build something meaningful.</h2>
               <p className="prose-line">Send a short note. I read it myself.</p>
               <ul className="contact-list">
                 <li>
@@ -741,7 +570,7 @@ export function Site() {
                 </li>
                 <li>
                   <span>Based in</span>
-                  <strong>{PROFILE.address}</strong>
+                  <strong>{PROFILE.city}</strong>
                 </li>
               </ul>
               <div className="boot-actions">
@@ -782,6 +611,39 @@ export function Site() {
                 This opens your email app with the note ready to send.
               </p>
             </form>
+          </div>
+        </section>
+
+        <section className="block optional-work" aria-labelledby="optional-title">
+          <div className="wrap">
+            <div className="block-head">
+              <p className="eyebrow">Optional experiences</p>
+              <h2 id="optional-title">A little beyond the product work.</h2>
+            </div>
+            <div className="optional-grid">
+              <article id="studio">
+                <p className="kicker">Interactive studio</p>
+                <h3>Walk through a small 3D portfolio space.</h3>
+                <p>
+                  Projects, career history, and a few small interactive
+                  experiments, collected in one place.
+                </p>
+                <button type="button" onClick={enterStudio}>
+                  Enter the studio
+                </button>
+              </article>
+              <article id="cab">
+                <p className="kicker">City driving game</p>
+                <h3>Take a short drive through a fictional Lagos.</h3>
+                <p>
+                  An optional interactive experiment, separate from the
+                  professional portfolio.
+                </p>
+                <button type="button" onClick={enterCity}>
+                  Explore the city
+                </button>
+              </article>
+            </div>
           </div>
         </section>
 
