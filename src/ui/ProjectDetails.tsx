@@ -1,4 +1,4 @@
-import type { Project } from "../content";
+import type { CaseStudySection, Project } from "../content";
 
 export function ProjectDetails({ project }: { project: Project }) {
   const contributions = project.contribution
@@ -42,5 +42,38 @@ export function ProjectDetails({ project }: { project: Project }) {
         </section>
       )}
     </div>
+  );
+}
+
+export function CaseStudy({
+  id,
+  project,
+  sections,
+}: {
+  id: string;
+  project: Project;
+  sections: CaseStudySection[];
+}) {
+  return (
+    <section className="case-study" id={id} aria-labelledby={`${id}-title`}>
+      <p className="eyebrow">Fintech · Case study</p>
+      <h2 id={`${id}-title`}>{project.name}</h2>
+      <p className="case-study-intro">{project.summary}</p>
+      <div className="case-study-grid">
+        {sections.map((section) => (
+          <article className="case-study-section" key={section.title}>
+            <h3>{section.title}</h3>
+            {section.text && <p>{section.text}</p>}
+            {section.items && (
+              <ul>
+                {section.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

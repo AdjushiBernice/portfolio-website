@@ -8,6 +8,13 @@ export type Project = {
   contribution?: string;
   engineering?: string;
   technologies?: string[];
+  caseStudy?: CaseStudySection[];
+};
+
+export type CaseStudySection = {
+  title: string;
+  text?: string;
+  items?: string[];
 };
 
 export type Job = {
@@ -38,18 +45,55 @@ export const PROJECTS: Project[] = [
     id: "Casa-Admin",
     name: "Casa Admin",
     image: "/images/casaimage.png",
-    // url: "https://casa-admin.vercel.app/",
     tag: "Fintech",
     summary:
-      "An administrative platform supporting customer operations, financial products, transaction management and internal business workflows.",
+      "Fintech administration platform for customer management, savings products, referrals, transactions, bills, and operational workflows.",
     contribution: `- Developed customer management and detailed customer views.
-- Implemented savings product configuration and management.
-- Built referral management workflows.
-- Integrated API-driven transaction and bills functionality.
-  - Developed content scheduling and SMS provider management interfaces.`,
+- Built savings product, referral, transaction, and bills workflows.
+- Developed content scheduling and SMS-provider management interfaces.`,
     engineering:
-      "Reusable components, API integration, application state, data-driven interfaces and maintainable frontend architecture.",
+      "Frontend development across these workflows using reusable React/Next.js components and API integration.",
     technologies: ["React", "Next.js"],
+    caseStudy: [
+      {
+        title: "Project Overview",
+        text: "A fintech administration platform for customer operations, financial products, transactions, and internal business workflows.",
+      },
+      {
+        title: "Product Context",
+        text: "The platform brings together day-to-day operations across customer management, savings products, referrals, transactions, bills, content scheduling, and SMS-provider management.",
+      },
+      {
+        title: "My Role",
+        text: "Frontend development across the platform's administrative workflows.",
+      },
+      {
+        title: "Key Workflows",
+        items: [
+          "Customer management and detailed customer views",
+          "Savings product configuration and management",
+          "Referral management",
+          "Transactions and bills",
+          "Content scheduling and SMS-provider management",
+        ],
+      },
+      {
+        title: "Frontend Engineering Contributions",
+        text: "Developed reusable React/Next.js components and integrated APIs across the listed workflows.",
+      },
+      {
+        title: "Technical Stack",
+        items: ["React", "Next.js", "API integration"],
+      },
+      {
+        title: "Challenges and Technical Decisions",
+        text: "To be completed: add a non-confidential technical challenge and the decision made to address it.",
+      },
+      {
+        title: "Outcomes",
+        text: "To be completed: add a verifiable delivery or product outcome. Do not include confidential data.",
+      },
+    ],
   },
   {
     id: "cloud-clinic",
@@ -58,7 +102,7 @@ export const PROJECTS: Project[] = [
     image: "/images/cloudclinic.png",
     tag: "Healthcare",
     summary:
-      "Healthcare product for Cloud Clinic in Lagos. Patient-facing interface work in React, Redux Toolkit, and Shadcn, with Node and MongoDB moving the clinical data.",
+      "Healthcare product for Cloud Clinic in Lagos. Contributed patient-facing interfaces using React, Redux Toolkit, and Shadcn UI; the product uses Node.js and MongoDB for clinical data.",
     technologies: ["React", "Redux Toolkit", "Shadcn UI", "Node.js", "MongoDB"],
   },
   {
@@ -68,7 +112,7 @@ export const PROJECTS: Project[] = [
     image: "/images/futuresave.png",
     tag: "Finance",
     summary:
-      "Digital savings product developed for Future Save MPCS, presenting its savings offering through a focused interface.",
+      "Digital savings product for Future Save MPCS, presenting its savings offering through a web interface.",
   },
   {
     id: "verify",
@@ -77,7 +121,7 @@ export const PROJECTS: Project[] = [
     image: "/images/verify.png",
     tag: "Identity",
     summary:
-      "Identity verification interface for customer onboarding and checks.",
+      "Customer identity-verification interface for onboarding and verification checks.",
   },
   {
     id: "mech",
@@ -86,7 +130,7 @@ export const PROJECTS: Project[] = [
     image: "/images/mech-express.PNG",
     tag: "Services",
     summary:
-      "Mechanic booking interface for finding a workshop and arranging a service.",
+      "Mechanic-booking interface for finding a workshop and arranging a vehicle service.",
   },
   {
     id: "tanta",
@@ -95,7 +139,7 @@ export const PROJECTS: Project[] = [
     image: "/images/tanta.png",
     tag: "Company",
     summary:
-      "Responsive company website for Tanta Innovatives, organizing its company and service information.",
+      "Responsive company website presenting Tanta Innovatives and its services.",
   },
   // {
   //   id: "burtech",
@@ -176,7 +220,7 @@ export const JOBS: Job[] = [
     place: "Casa Admin",
     dates: "December 2025 — Present",
     summary:
-      "Develop frontend features for a fintech administration platform, contributing to customer management, savings products, referral management, transaction workflows, content scheduling, and SMS provider management. Build reusable React and Next.js components, integrate APIs, and deliver maintainable interfaces for complex business operations.",
+      "Develop frontend workflows for a fintech administration platform, covering customer management, savings products, referrals, transactions, bills, content scheduling, and SMS-provider management. Build reusable React/Next.js components and integrate APIs.",
     technologies: ["React", "Next.js"],
   },
   {
@@ -295,55 +339,35 @@ export const SKILL_GROUPS = [
 
 export const WORDS = ["clear", "fast", "finished", "calm"];
 
-export const SERVICES = [
+export const ENGINEERING_EXPERTISE = [
   {
-    title: "Frontend architecture & product UI",
+    title: "Complex product workflows",
     summary:
-      "Build responsive product interfaces with React and Next.js, supported by reusable components and clear interaction states.",
+      "Frontend work across fintech administration and healthcare product experiences.",
     includes: [
-      "React and Next.js application interfaces",
-      "Reusable components and maintainable structure",
-      "Accessible forms, feedback, and workflow states",
+      "Customer, savings, and referral management",
+      "Transaction, bills, and operational interfaces",
+      "Patient-facing healthcare experiences",
     ],
   },
   {
-    title: "API integration & data-driven interfaces",
+    title: "Frontend implementation",
     summary:
-      "Connect application interfaces to APIs and represent product data clearly across complex workflows.",
+      "Build and maintain responsive web interfaces with the frontend tools used across my product work.",
     includes: [
-      "REST API integration",
-      "Product workflows backed by live data",
-      "Frontend and backend collaboration",
+      "React and Next.js",
+      "TypeScript and JavaScript",
+      "Reusable components and state management",
     ],
   },
   {
-    title: "Responsive web applications",
+    title: "Integration & maintainability",
     summary:
-      "Deliver interfaces that remain clear and functional across screen sizes and real product contexts.",
+      "Connect frontend workflows to application data and work with product, design, and backend teammates.",
     includes: [
-      "Responsive layouts",
-      "Fintech and healthcare product experience",
-      "Cross-browser interface implementation",
-    ],
-  },
-  {
-    title: "Mobile application development",
-    summary:
-      "Extend product experiences to mobile with React Native when the product calls for it.",
-    includes: [
-      "React Native interfaces",
-      "Shared product patterns across platforms",
-      "Mobile-first interaction design",
-    ],
-  },
-  {
-    title: "Performance & maintainability",
-    summary:
-      "Keep frontend systems understandable and dependable as product requirements grow.",
-    includes: [
-      "Reusable component systems",
-      "Performance-conscious implementation",
-      "Code quality and long-term maintenance",
+      "API integration",
+      "Redux and Redux Toolkit",
+      "Maintainable interface structure",
     ],
   },
 ];
@@ -372,9 +396,8 @@ export const NOTES = [
 ];
 
 export const BIO = [
-  "I'm a Senior Frontend Engineer with 6+ years of experience building responsive, scalable web applications across fintech, healthcare, and business platforms.",
-  "I specialize in React, Next.js, TypeScript, and JavaScript, with experience developing complex product workflows, integrating APIs, and building reusable, maintainable component systems.",
-  "I enjoy translating product requirements into intuitive user experiences while paying close attention to performance, accessibility, and code quality. I also collaborate closely with product, design, and backend teams to deliver reliable features that solve real user problems.",
+  "I build React and Next.js interfaces for product workflows across fintech, healthcare, and business platforms. My experience includes customer management, savings products, referral workflows, transaction and bills interfaces, and patient-facing experiences.",
+  "I develop reusable components and integrate APIs, collaborating with product, design, and backend teammates to deliver maintainable interfaces for real product needs.",
 ];
 
 export function projectById(id: string) {

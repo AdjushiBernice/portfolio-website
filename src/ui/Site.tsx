@@ -1,6 +1,8 @@
 import {
   useEffect,
+  lazy,
   useRef,
+  Suspense,
   useState,
   type FormEvent,
 } from "react";
@@ -8,18 +10,18 @@ import { createPortal } from "react-dom";
 import {
   BIO,
   EDUCATION,
+  ENGINEERING_EXPERTISE,
   JOBS,
   NOTES,
   PROFILE,
   PROJECTS,
-  SERVICES,
   SKILL_GROUPS,
 } from "../content";
 import { unlockAudio } from "../audio";
-import { OrbitHero, type OrbitMotion } from "../scene/OrbitHero";
+import type { OrbitMotion } from "../scene/OrbitHero";
 import { useGame } from "../state";
 import { Bot } from "./Bot";
-import { ProjectDetails } from "./ProjectDetails";
+import { CaseStudy, ProjectDetails } from "./ProjectDetails";
 import { Scrub } from "./Scrub";
 
 let portfolioAnchor = "";
@@ -36,7 +38,7 @@ function takePortfolioAnchor() {
 
 const LINKS = [
   ["about", "About"],
-  ["toolkit", "Expertise"],
+  ["expertise", "Expertise"],
   ["work", "Projects"],
   ["experience", "Experience"],
   ["contact", "Contact"],
@@ -46,7 +48,13 @@ function pad(value: number) {
   return String(value).padStart(2, "0");
 }
 
-export function Site() {
+const OrbitHero = lazy(() =>
+  import("../scene/OrbitHero").then((module) => ({
+    default: module.OrbitHero,
+  })),
+);
+
+export function Site({ reducedMotion }: { reducedMotion: boolean }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [solidNav, setSolidNav] = useState(false);
@@ -56,9 +64,16 @@ export function Site() {
   const [current, setCurrent] = useState("top");
   const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
+  const [orbitReady, setOrbitReady] = useState(false);
   const motion = useRef<OrbitMotion>({ yaw: 0, dragging: false });
   const dragX = useRef(0);
   const project = PROJECTS[index];
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setOrbitReady(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     const id = takePortfolioAnchor();
@@ -106,6 +121,18 @@ export function Site() {
       { root, threshold: [0.25, 0.45] },
     );
     sections.forEach((section) => watcher.observe(section));
+    return () => watcher.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const root = scroller.current;
+    const stage = root?.querySelector(".stage");
+    if (!root || !stage) return;
+    const watcher = new IntersectionObserver(
+      ([entry]) => setHeroVisible(entry.isIntersecting),
+      { root, threshold: 0 },
+    );
+    watcher.observe(stage);
     return () => watcher.disconnect();
   }, []);
 
@@ -168,31 +195,42 @@ export function Site() {
   return (
     <>
       <div className="world-fixed" aria-hidden="true">
-        <OrbitHero
-          layer="back"
-          active={index}
-          onPick={setIndex}
-          narrow={narrow}
-          motionRef={motion}
-        />
+        {orbitReady && (
+          <Suspense fallback={null}>
+            <OrbitHero
+              layer="back"
+              active={index}
+              onPick={setIndex}
+              narrow={narrow}
+              motionRef={motion}
+              reducedMotion={reducedMotion}
+              visible={heroVisible}
+            />
+          </Suspense>
+        )}
       </div>
       <div className="site" ref={scroller} id="top">
-        <a className="skip" href="#about">
+        <a className="skip" href="#main-content">
           Skip to content
         </a>
         <header
           className={`site-nav${open ? " open" : ""}${solidNav ? " solid" : ""}`}
         >
-          <a className="logo" href="#top" onClick={() => setOpen(false)}>
+          <a
+            className="logo"
+            href="#top"
+            aria-label="Favour Akpevwe Favour, home"
+            onClick={() => setOpen(false)}
+          >
             FA
           </a>
-          <nav id="site-navigation" aria-label="Page">
+          <nav id="site-navigation" aria-label="Primary navigation">
             {LINKS.map(([id, label], item) => (
               <a
                 key={id}
                 href={`#${id}`}
                 className={current === id ? "current" : ""}
-                aria-current={current === id ? "page" : undefined}
+                aria-current={current === id ? "location" : undefined}
                 onClick={() => setOpen(false)}
               >
                 <span>{pad(item + 1)}</span>
@@ -212,15 +250,19 @@ export function Site() {
           </button>
         </header>
 
+        <main id="main-content">
         <section
           className="stage"
+          aria-labelledby="hero-title"
           onPointerDown={(event) => {
+            if (reducedMotion) return;
             if ((event.target as HTMLElement).closest("a, button")) return;
             motion.current.dragging = true;
             dragX.current = event.clientX;
             event.currentTarget.setPointerCapture(event.pointerId);
           }}
           onPointerMove={(event) => {
+            if (reducedMotion) return;
             if (!motion.current.dragging) return;
             const dx = event.clientX - dragX.current;
             dragX.current = event.clientX;
@@ -235,13 +277,18 @@ export function Site() {
         >
           <div className="stage-copy">
             <p className="live-pill">
-              <i /> Available for new work
+              <i /> Available for remote opportunities
             </p>
-            <h1>Hi, I'm Favour.</h1>
-            <p className="hero-role">{PROFILE.role}</p>
+            <h1 id="hero-title">
+              Senior Frontend Engineer
+              <span className="hero-focus">
+                building fintech and healthcare products.
+              </span>
+            </h1>
             <p className="hero-summary">
-              I build scalable, high-performance web applications and intuitive
-              digital experiences for complex products.
+              6+ years building React, Next.js, and TypeScript interfaces for
+              complex product workflows, integrating APIs, and creating
+              maintainable frontend systems.
             </p>
             <ul className="hero-stack" aria-label="Technology stack">
               <li>React</li>
@@ -262,7 +309,8 @@ export function Site() {
               </a>
             </div>
             <p className="where">
-              {PROFILE.city} · Available for remote opportunities
+              {PROFILE.city} · Open to senior frontend opportunities with
+              remote and international product teams.
             </p>
           </div>
           <p className="scroll-cue">
@@ -274,11 +322,13 @@ export function Site() {
           <div className="wrap about-grid">
             <div className="block-head">
               <p className="eyebrow">About</p>
-              <Scrub as="h2" text="Building products people actually finish." />
+              <Scrub as="h2" text="Engineering for real product workflows." />
               <figure className="portrait-frame">
                 <img
                   src={PROFILE.portrait}
                   alt="Favour, smiling, in a peach sweater"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <figcaption>
                   <span>{PROFILE.short}</span>
@@ -362,13 +412,13 @@ export function Site() {
           </div>
         </section>
 
-        <section className="block" id="services">
+        <section className="block" id="expertise">
           <div className="wrap block-head">
-            <p className="eyebrow">How I contribute</p>
-            <h2>What I bring to a product team.</h2>
+            <p className="eyebrow">Engineering expertise</p>
+            <h2>Frontend work across complex product workflows.</h2>
           </div>
           <div className="expertise-grid wrap">
-            {SERVICES.map((service, item) => (
+            {ENGINEERING_EXPERTISE.map((service, item) => (
               <article
                 className="expertise-card"
                 key={service.title}
@@ -404,7 +454,9 @@ export function Site() {
                   </p>
                   <span className="tag">{project.tag}</span>
                 </div>
-                <h3 className="work-title">{project.name}</h3>
+                <h3 className="work-title" aria-live="polite" aria-atomic="true">
+                  {project.name}
+                </h3>
                 <p className="project-summary">{project.summary}</p>
                 <ProjectDetails project={project} />
                 {project.url && (
@@ -419,7 +471,24 @@ export function Site() {
                     </a>
                   </div>
                 )}
-                <div className="work-nav" aria-label="Project navigation">
+                {!project.url && (
+                  <p className="demo-note">
+                    No public demo linked.
+                    {project.caseStudy?.length ? (
+                      <>
+                        {" "}
+                        <a href="#casa-case-study">
+                          Read the Casa Admin case study
+                        </a>
+                      </>
+                    ) : null}
+                  </p>
+                )}
+                <div
+                  className="work-nav"
+                  role="group"
+                  aria-label="Project navigation"
+                >
                   <button
                     type="button"
                     aria-label="Previous project"
@@ -431,7 +500,7 @@ export function Site() {
                   >
                     ←
                   </button>
-                  <span>
+                  <span aria-live="polite" aria-atomic="true">
                     {pad(index + 1)} / {pad(PROJECTS.length)}
                   </span>
                   <button
@@ -477,7 +546,7 @@ export function Site() {
                   key={item.id}
                   type="button"
                   aria-label={`Show ${item.name}`}
-                  aria-current={next === index ? "true" : undefined}
+                  aria-pressed={next === index}
                   onClick={() => setIndex(next)}
                 >
                   <img src={item.image} alt="" loading="lazy" />
@@ -485,6 +554,13 @@ export function Site() {
                 </button>
               ))}
             </div>
+            {PROJECTS[0].caseStudy && (
+              <CaseStudy
+                id="casa-case-study"
+                project={PROJECTS[0]}
+                sections={PROJECTS[0].caseStudy}
+              />
+            )}
           </div>
         </section>
 
@@ -646,6 +722,7 @@ export function Site() {
             </div>
           </div>
         </section>
+        </main>
 
         <footer className="site-foot">
           <div className="wrap foot-grid">

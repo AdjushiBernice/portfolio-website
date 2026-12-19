@@ -96,7 +96,7 @@ export function Bot() {
               ×
             </button>
           </header>
-          <div className="bot-log">
+          <div className="bot-log" aria-live="polite" aria-relevant="additions">
             {messages.map((item, index) => (
               <p key={`${item.from}-${index}`} className={item.from}>
                 {item.text}

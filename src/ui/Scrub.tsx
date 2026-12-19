@@ -7,13 +7,13 @@ export function Scrub({ text, as: Tag = 'p' }: { text: string; as?: 'p' | 'h2' }
     const el = ref.current
     if (!el) return
     const words = [...el.querySelectorAll<HTMLElement>('.sw')]
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) {
-      words.forEach((word) => word.classList.add('lit'))
-      return
-    }
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
     const root = document.querySelector('.site')
     const update = () => {
+      if (preference.matches) {
+        words.forEach((word) => word.classList.add('lit'))
+        return
+      }
       const line = window.innerHeight * 0.46
       words.forEach((word) => {
         word.classList.toggle('lit', word.getBoundingClientRect().top < line)
@@ -22,9 +22,11 @@ export function Scrub({ text, as: Tag = 'p' }: { text: string; as?: 'p' | 'h2' }
     update()
     root?.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
+    preference.addEventListener('change', update)
     return () => {
       root?.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
+      preference.removeEventListener('change', update)
     }
   }, [text])
 

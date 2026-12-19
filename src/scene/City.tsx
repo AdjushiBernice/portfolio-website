@@ -148,9 +148,18 @@ function Billboard({
   )
 }
 
-function Beacon({ position, color }: { position: [number, number, number]; color: string }) {
+function Beacon({
+  position,
+  color,
+  reducedMotion,
+}: {
+  position: [number, number, number];
+  color: string;
+  reducedMotion: boolean;
+}) {
   const ref = useRef<THREE.Mesh>(null)
   useFrame((state) => {
+    if (reducedMotion) return
     const material = ref.current?.material
     if (material && !Array.isArray(material)) material.opacity = 0.28 + Math.sin(state.clock.elapsedTime * 4) * 0.12
   })
@@ -168,7 +177,7 @@ function Beacon({ position, color }: { position: [number, number, number]; color
   )
 }
 
-export function City() {
+export function City({ reducedMotion }: { reducedMotion: boolean }) {
   const sim = useRef<Sim>(createSim())
   const motion = useRef({ speed: 0, steer: 0 })
   const car = useRef<THREE.Group>(null)
@@ -313,7 +322,11 @@ export function City() {
 
       {DISTRICTS.map((district) => (
         <group key={district.id} position={[district.x, 0, district.z]}>
-          <Beacon position={[0, 0, 0]} color="#8ee0d4" />
+          <Beacon
+            position={[0, 0, 0]}
+            color="#8ee0d4"
+            reducedMotion={reducedMotion}
+          />
           <Label text={district.name} position={[0, 4.2, 0]} size={[3.2, 0.5]} billboard color="#8ee0d4" />
         </group>
       ))}
@@ -329,20 +342,25 @@ export function City() {
       </group>
 
       <group ref={car}>
-        <Car hero motion={motion.current} />
+        <Car hero motion={motion.current} reducedMotion={reducedMotion} />
       </group>
       {[0, 1].map((index) => (
         <group key={index} ref={(node) => { cops.current[index] = node }} visible={false}>
-          <Car police />
+          <Car police reducedMotion={reducedMotion} />
         </group>
       ))}
       {sim.current.traffic.map((item, index) => (
         <group key={item.id} ref={(node) => { traffic.current[index] = node }}>
-          <Car motion={item.motion} />
+          <Car motion={item.motion} reducedMotion={reducedMotion} />
         </group>
       ))}
 
-      <CityActors key={version} waiting={waiting} ride={ride} />
+      <CityActors
+        key={version}
+        waiting={waiting}
+        ride={ride}
+        reducedMotion={reducedMotion}
+      />
     </>
   )
 }
@@ -350,19 +368,30 @@ export function City() {
 function CityActors({
   waiting,
   ride,
+  reducedMotion,
 }: {
   waiting: Sim['waiting']
   ride: Sim['ride']
+  reducedMotion: boolean
 }) {
   return (
     <>
       {waiting.map((pax, index) => (
         <group key={pax.id} position={[pax.x, 0, pax.z]}>
-          <Person color={PAX_COLORS[index % PAX_COLORS.length]} />
+          <Person
+            color={PAX_COLORS[index % PAX_COLORS.length]}
+            reducedMotion={reducedMotion}
+          />
           <Label text={pax.name} position={[0, 1.7, 0]} size={[1.4, 0.32]} billboard />
         </group>
       ))}
-      {ride && <Beacon position={[ride.dx, 0, ride.dz]} color="#e2a14a" />}
+      {ride && (
+        <Beacon
+          position={[ride.dx, 0, ride.dz]}
+          color="#e2a14a"
+          reducedMotion={reducedMotion}
+        />
+      )}
       {ride && <Label text={ride.destName} position={[ride.dx, 3.4, ride.dz]} size={[2.6, 0.42]} billboard color="#e2a14a" />}
     </>
   )

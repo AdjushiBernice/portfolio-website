@@ -36,6 +36,8 @@ function Orbit({
   reach,
   layer,
   motionRef,
+  reducedMotion,
+  visible,
 }: {
   active: number;
   onPick: (index: number) => void;
@@ -44,11 +46,13 @@ function Orbit({
   reach: number;
   layer: OrbitLayer;
   motionRef: RefObject<OrbitMotion | null>;
+  reducedMotion: boolean;
+  visible: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
   const drag = useRef<Drag>({ on: false, x: 0, moved: 0 });
   const tilt = useRef({ x: 0, y: 0 });
-  const { gl } = useThree();
+  const { gl, invalidate } = useThree();
   const textures = useTexture(PROJECTS.map((project) => project.image));
 
   useEffect(() => {
@@ -61,9 +65,15 @@ function Orbit({
     const motion = motionRef.current;
     if (!motion) return;
     motion.yaw = -(active / PROJECTS.length) * Math.PI * 2;
-  }, [active, motionRef]);
+    if (reducedMotion && group.current) {
+      group.current.rotation.y = motion.yaw;
+      group.current.rotation.x = -0.32;
+      invalidate();
+    }
+  }, [active, invalidate, motionRef, reducedMotion]);
 
   useEffect(() => {
+    if (reducedMotion || !visible) return;
     const move = (event: PointerEvent) => {
       const rect = gl.domElement.getBoundingClientRect();
       tilt.current.y = ((event.clientX - rect.left) / rect.width - 0.5) * 0.35;
@@ -71,9 +81,10 @@ function Orbit({
     };
     window.addEventListener("pointermove", move);
     return () => window.removeEventListener("pointermove", move);
-  }, [gl]);
+  }, [gl, reducedMotion, visible]);
 
   useFrame((_, delta) => {
+    if (reducedMotion || !visible) return;
     const motion = motionRef.current;
     const node = group.current;
     if (!motion || !node) return;
@@ -163,6 +174,8 @@ function Scene(props: {
   reach: number;
   layer: OrbitLayer;
   motionRef: RefObject<OrbitMotion | null>;
+  reducedMotion: boolean;
+  visible: boolean;
 }) {
   return (
     <>
@@ -185,15 +198,20 @@ export function OrbitHero({
   narrow,
   layer,
   motionRef,
+  reducedMotion,
+  visible,
 }: {
   active: number;
   onPick: (index: number) => void;
   narrow: boolean;
   layer: OrbitLayer;
   motionRef: RefObject<OrbitMotion | null>;
+  reducedMotion: boolean;
+  visible: boolean;
 }) {
   return (
     <Canvas
+      frameloop={reducedMotion || !visible ? "demand" : "always"}
       dpr={narrow ? 1 : [1, 1.35]}
       camera={{ position: [0, 0.2, narrow ? 7.4 : 6.3], fov: narrow ? 46 : 40 }}
       gl={{ antialias: true, alpha: true }}
@@ -208,6 +226,8 @@ export function OrbitHero({
           reach={narrow ? 0.5 : 1}
           layer={layer}
           motionRef={motionRef}
+          reducedMotion={reducedMotion}
+          visible={visible}
         />
       </Suspense>
     </Canvas>

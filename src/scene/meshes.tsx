@@ -3,13 +3,14 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { live } from '../live'
 
-export function Astronaut() {
+export function Astronaut({ reducedMotion = false }: { reducedMotion?: boolean }) {
   const legL = useRef<THREE.Group>(null)
   const legR = useRef<THREE.Group>(null)
   const armL = useRef<THREE.Group>(null)
   const armR = useRef<THREE.Group>(null)
 
   useFrame((state) => {
+    if (reducedMotion) return
     const stride = Math.sin(state.clock.elapsedTime * (8 + live.speed)) * Math.min(1, live.speed / 2.2)
     if (legL.current) legL.current.rotation.x = stride * 0.7
     if (legR.current) legR.current.rotation.x = -stride * 0.7
@@ -83,10 +84,17 @@ export function Astronaut() {
   )
 }
 
-function Wheels({ motion }: { motion?: { speed: number; steer: number } }) {
+function Wheels({
+  motion,
+  reducedMotion,
+}: {
+  motion?: { speed: number; steer: number };
+  reducedMotion: boolean;
+}) {
   const spin = useRef(0)
   const wheels = useRef<(THREE.Group | null)[]>([])
   useFrame((_, dt) => {
+    if (reducedMotion) return
     spin.current += (motion?.speed ?? 0) * dt * 0.85
     const steer = (motion?.steer ?? 0) * 0.4
     wheels.current.forEach((wheel, index) => {
@@ -119,10 +127,11 @@ function Wheels({ motion }: { motion?: { speed: number; steer: number } }) {
   )
 }
 
-function PoliceBar() {
+function PoliceBar({ reducedMotion }: { reducedMotion: boolean }) {
   const red = useRef<THREE.Mesh>(null)
   const blue = useRef<THREE.Mesh>(null)
   useFrame((state) => {
+    if (reducedMotion) return
     const on = Math.sin(state.clock.elapsedTime * 16) > 0
     if (red.current) red.current.visible = on
     if (blue.current) blue.current.visible = !on
@@ -137,7 +146,7 @@ function PoliceBar() {
         <boxGeometry args={[0.22, 0.08, 0.16]} />
         <meshStandardMaterial color="#ff4d4d" emissive="#ff2a2a" emissiveIntensity={3} />
       </mesh>
-      <mesh ref={blue} position={[0.18, 0.08, 0]}>
+      <mesh ref={blue} position={[0.18, 0.08, 0]} visible={!reducedMotion}>
         <boxGeometry args={[0.22, 0.08, 0.16]} />
         <meshStandardMaterial color="#4d7dff" emissive="#2a4dff" emissiveIntensity={3} />
       </mesh>
@@ -149,16 +158,22 @@ export function Car({
   police = false,
   hero = false,
   motion,
+  reducedMotion = false,
 }: {
   police?: boolean
   hero?: boolean
   motion?: { speed: number; steer: number }
+  reducedMotion?: boolean
 }) {
   const horn = useRef<THREE.Mesh>(null)
   useFrame((_, dt) => {
     if (!hero) return
     live.horn = Math.max(0, live.horn - dt * 1.4)
     if (!horn.current) return
+    if (reducedMotion) {
+      horn.current.visible = false
+      return
+    }
     const pulse = live.horn
     horn.current.visible = pulse > 0.04
     const scale = 1 + (1 - pulse) * 3
@@ -208,21 +223,28 @@ export function Car({
           <meshStandardMaterial color="#8ee0d4" emissive="#8ee0d4" emissiveIntensity={0.8} />
         </mesh>
       )}
-      {police && <PoliceBar />}
+      {police && <PoliceBar reducedMotion={reducedMotion} />}
       {hero && (
         <mesh ref={horn} position={[0, 0.6, 0]} visible={false}>
           <ringGeometry args={[0.8, 0.92, 24]} />
           <meshBasicMaterial color="#f4efe4" transparent opacity={0.4} side={THREE.DoubleSide} />
         </mesh>
       )}
-      <Wheels motion={motion} />
+      <Wheels motion={motion} reducedMotion={reducedMotion} />
     </group>
   )
 }
 
-export function Person({ color }: { color: string }) {
+export function Person({
+  color,
+  reducedMotion = false,
+}: {
+  color: string;
+  reducedMotion?: boolean;
+}) {
   const arm = useRef<THREE.Group>(null)
   useFrame((state) => {
+    if (reducedMotion) return
     if (arm.current) arm.current.rotation.z = Math.sin(state.clock.elapsedTime * 3.2) * 0.55
   })
   return (

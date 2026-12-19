@@ -149,13 +149,25 @@ function JobSlab({ id, role, place, position }: { id: string; role: string; plac
   )
 }
 
-function Chip({ id, position }: { id: string; position: [number, number, number] }) {
+function Chip({
+  id,
+  position,
+  reducedMotion,
+}: {
+  id: string;
+  position: [number, number, number];
+  reducedMotion: boolean;
+}) {
   const ref = useRef<THREE.Mesh>(null)
   const taken = useGame((s) => !!s.chips[id])
   useFrame((state) => {
     if (!ref.current || taken) return
-    ref.current.rotation.y += 0.02
-    ref.current.position.y = position[1] + Math.sin(state.clock.elapsedTime * 2.2 + position[0]) * 0.12
+    if (!reducedMotion) {
+      ref.current.rotation.y += 0.02
+      ref.current.position.y =
+        position[1] +
+        Math.sin(state.clock.elapsedTime * 2.2 + position[0]) * 0.12
+    }
     if (useGame.getState().mode !== 'studio') return
     const dx = live.x - position[0]
     const dz = live.z - position[2]
@@ -170,10 +182,10 @@ function Chip({ id, position }: { id: string; position: [number, number, number]
   )
 }
 
-function Portal() {
+function Portal({ reducedMotion }: { reducedMotion: boolean }) {
   const ring = useRef<THREE.Mesh>(null)
   useFrame((_, dt) => {
-    if (ring.current) ring.current.rotation.z += dt * 0.45
+    if (!reducedMotion && ring.current) ring.current.rotation.z += dt * 0.45
   })
   useInteractable('city-gate', [0, 1.2, 19.2], 'Enter the city', 2.5, () => {
     useGame.getState().setMode('city')
@@ -253,7 +265,13 @@ const EXHIBIT_SPOTS: [number, number, number][] = [
   [4.5, 0, -19.2],
 ]
 
-export function Studio({ enabled }: { enabled: boolean }) {
+export function Studio({
+  enabled,
+  reducedMotion,
+}: {
+  enabled: boolean;
+  reducedMotion: boolean;
+}) {
   const featured = FEATURED.map((id) => projectById(id)).filter((item): item is Project => !!item)
   const portrait = useTexture(PROFILE.portrait)
   portrait.colorSpace = THREE.SRGBColorSpace
@@ -262,7 +280,14 @@ export function Studio({ enabled }: { enabled: boolean }) {
     <>
       <color attach="background" args={['#090a0e']} />
       <fog attach="fog" args={['#090a0e', 14, 46]} />
-      <Stars radius={70} depth={30} count={700} factor={3} fade speed={0.4} />
+      <Stars
+        radius={70}
+        depth={30}
+        count={700}
+        factor={3}
+        fade
+        speed={reducedMotion ? 0 : 0.4}
+      />
       <hemisphereLight args={['#d7e4ff', '#3a2a18', 0.55]} />
       <ambientLight intensity={0.35} />
       <directionalLight position={[8, 16, 8]} intensity={2.4} castShadow color="#fff4e4" shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
@@ -284,7 +309,7 @@ export function Studio({ enabled }: { enabled: boolean }) {
             </mesh>
           </RigidBody>
         ))}
-        <Player enabled={enabled} />
+        <Player enabled={enabled} reducedMotion={reducedMotion} />
 
       <Floor position={[0, 0.02, 0]} size={[15.2, 15.2]} fill="#17140f" line="rgba(226,161,74,0.22)" />
       <Floor position={[0, 0.02, -16]} size={[15.2, 15.2]} fill="#101816" line="rgba(142,224,212,0.2)" />
@@ -355,13 +380,13 @@ export function Studio({ enabled }: { enabled: boolean }) {
       <ArcadeCabinet position={[-13.6, 0, 2.4]} game="memory" label="Signal Match" color="#e48aaa" />
 
       <CommsDesk />
-      <Portal />
+      <Portal reducedMotion={reducedMotion} />
 
-      <Chip id="hub" position={[5.2, 1.05, 5.2]} />
-      <Chip id="projects" position={[-5.4, 1.15, -21]} />
-      <Chip id="about" position={[20.5, 1.15, 5.4]} />
-      <Chip id="arcade" position={[-20.4, 1.15, -5.2]} />
-      <Chip id="comms" position={[5.3, 1.15, 18.5]} />
+      <Chip id="hub" position={[5.2, 1.05, 5.2]} reducedMotion={reducedMotion} />
+      <Chip id="projects" position={[-5.4, 1.15, -21]} reducedMotion={reducedMotion} />
+      <Chip id="about" position={[20.5, 1.15, 5.4]} reducedMotion={reducedMotion} />
+      <Chip id="arcade" position={[-20.4, 1.15, -5.2]} reducedMotion={reducedMotion} />
+      <Chip id="comms" position={[5.3, 1.15, 18.5]} reducedMotion={reducedMotion} />
       </Physics>
 
       {!enabled && <BootCamera />}

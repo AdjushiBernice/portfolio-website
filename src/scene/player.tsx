@@ -13,7 +13,13 @@ import { Astronaut } from './meshes'
 const SPEED = 4.5
 const DIST = 4.8
 
-export function Player({ enabled }: { enabled: boolean }) {
+export function Player({
+  enabled,
+  reducedMotion,
+}: {
+  enabled: boolean;
+  reducedMotion: boolean;
+}) {
   const body = useRef<RapierRigidBody>(null)
   const visual = useRef<THREE.Group>(null)
   const yaw = useRef(0)
@@ -106,8 +112,15 @@ export function Player({ enabled }: { enabled: boolean }) {
       let deltaYaw = face - visual.current.rotation.y
       while (deltaYaw > Math.PI) deltaYaw -= Math.PI * 2
       while (deltaYaw < -Math.PI) deltaYaw += Math.PI * 2
-      visual.current.rotation.y += deltaYaw * Math.min(1, dt * 12)
-      visual.current.position.y = moving ? Math.sin(state.clock.elapsedTime * 10) * 0.045 : 0
+      if (reducedMotion) {
+        visual.current.rotation.y = face
+        visual.current.position.y = 0
+      } else {
+        visual.current.rotation.y += deltaYaw * Math.min(1, dt * 12)
+        visual.current.position.y = moving
+          ? Math.sin(state.clock.elapsedTime * 10) * 0.045
+          : 0
+      }
     }
 
     const target = locked ? null : nearestInteractable(pos.x, pos.y, pos.z)
@@ -130,7 +143,7 @@ export function Player({ enabled }: { enabled: boolean }) {
     } else return
 
     desired.current.set(origin.x + dir.x * camDist, origin.y + dir.y * camDist, origin.z + dir.z * camDist)
-    const blend = ready.current ? 1 - Math.exp(-7 * dt) : 1
+    const blend = reducedMotion || !ready.current ? 1 : 1 - Math.exp(-7 * dt)
     ready.current = true
     camera.position.lerp(desired.current, blend)
     camera.lookAt(pos.x, pos.y + 1.15, pos.z)
@@ -147,7 +160,7 @@ export function Player({ enabled }: { enabled: boolean }) {
     >
       <CapsuleCollider args={[0.42, 0.32]} friction={0} />
       <group ref={visual}>
-        <Astronaut />
+        <Astronaut reducedMotion={reducedMotion} />
       </group>
     </RigidBody>
   )
