@@ -1,10 +1,12 @@
 export type Project = {
   id: string;
   name: string;
-  url: string;
+  url?: string;
   image: string;
   tag: string;
   summary: string;
+  contribution?: string;
+  engineering?: string;
 };
 
 export type Job = {
@@ -31,9 +33,25 @@ export const PROFILE = {
 
 export const PROJECTS: Project[] = [
   {
+    id: "Casa-Admin",
+    name: "Casa Admin",
+    image: "/images/casaimage.png",
+    // url: "https://casa-admin.vercel.app/",
+    tag: "Fintech",
+    summary:
+      "An administrative platform supporting customer operations, financial products, transaction management and internal business workflows.",
+    contribution: `- Developed customer management and detailed customer views.
+- Implemented savings product configuration and management.
+- Built referral management workflows.
+- Integrated API-driven transaction and bills functionality.
+  - Developed content scheduling and SMS provider management interfaces.`,
+    engineering: "Reusable components, API integration, application state, data-driven interfaces and maintainable frontend architecture.",
+
+  },
+  {
     id: "cloud-clinic",
     name: "Cloud Clinic",
-    url: "https://cloudclinic.ng/",
+    // url: "https://cloudclinic.ng/",
     image: "/images/cloudclinic.png",
     tag: "Healthcare",
     summary:
@@ -285,9 +303,10 @@ export const NOTES = [
 ];
 
 export const BIO = [
-  "I build the whole path: the screen someone actually uses, and the server that has to tell the truth behind it.",
-  "Most of that work has been in Lagos — healthcare at Cloud Clinic, finance and pensions, fashion commerce, and product interfaces that have to survive real traffic and real deadlines.",
-  "This place is the same idea, turned inside out. Walk the rooms for the work. If you would rather drive, the city has fares, districts, and a police force with nothing better to do.",
+  "I'm a Frontend Engineer with 6+ years of experience building responsive, scalable and user-focused web applications.",
+  "My work spans fintech, healthcare and business applications, where I've contributed to complex product workflows, API integrations, reusable component systems and data-driven interfaces.",
+  "I enjoy solving engineering problems that go beyond the UI — from structuring frontend architecture and managing application state to improving performance, maintainability and user experience.",
+  "I enjoy solving engineering problems that go beyond the UI — from structuring frontend architecture and managing application state to improving performance, maintainability and user experience."
 ];
 
 export function projectById(id: string) {

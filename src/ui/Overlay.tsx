@@ -15,6 +15,7 @@ import { DISTRICTS } from '../cityData'
 import { live, touch } from '../live'
 import { STATIONS, useGame } from '../state'
 import { MemoryGame, OrbitGame } from './ArcadeGames'
+import { ProjectDetails } from './ProjectDetails'
 
 function studioPlace(x: number, z: number) {
   if (z < -8.4) return 'Projects'
@@ -331,7 +332,8 @@ function ProjectPanel({ id }: { id: string }) {
         <h2>{project.name}</h2>
         <img src={project.image} alt="" />
         <p>{project.summary}</p>
-        <a className="solid" href={project.url} target="_blank" rel="noreferrer">Open the site</a>
+        <ProjectDetails project={project} />
+        {project.url && <a className="solid" href={project.url} target="_blank" rel="noreferrer">Open the site</a>}
       </article>
       <div className="project-picks">
         {PROJECTS.map((item) => (
