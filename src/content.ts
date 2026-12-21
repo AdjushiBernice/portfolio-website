@@ -35,7 +35,7 @@ export const PROFILE = {
   phones: ["+234 812 278 8996", "+234 806 135 2904"],
   // address: "Plot 43, Road 27, Engr Kola Ajibola Street, Ajah, Lagos",
   github: "https://github.com/AdjushiBernice",
-  resume: "/images/FAVOUR_ADJUSHI_CV.pdf",
+  resume: "/images/Adjushi_A_Favour.pdf",
   linkedin: "https://www.linkedin.com/in/favour-adjushi",
   portrait: "/images/Picsart.jpg",
 };
@@ -60,38 +60,87 @@ export const PROJECTS: Project[] = [
         text: "A fintech administration platform for customer operations, financial products, transactions, and internal business workflows.",
       },
       {
-        title: "Product Context",
-        text: "The platform brings together day-to-day operations across customer management, savings products, referrals, transactions, bills, content scheduling, and SMS-provider management.",
-      },
-      {
-        title: "My Role",
-        text: "Frontend development across the platform's administrative workflows.",
-      },
-      {
-        title: "Key Workflows",
-        items: [
-          "Customer management and detailed customer views",
-          "Savings product configuration and management",
-          "Referral management",
-          "Transactions and bills",
-          "Content scheduling and SMS-provider management",
-        ],
-      },
-      {
         title: "Frontend Engineering Contributions",
-        text: "Developed reusable React/Next.js components and integrated APIs across the listed workflows.",
+        text: "Developed reusable React and Next.js components and integrated backend APIs across Casa Admin’s core operational workflows. Contributed to feature implementation, data handling, and user interactions for customer management, savings, referrals, verification, transactions, bills, content scheduling, and SMS-provider management.",
       },
       {
         title: "Technical Stack",
-        items: ["React", "Next.js", "API integration"],
+        items: [
+          "React",
+          "Next.js",
+          "TypeScript",
+          "JavaScript",
+          "REST API Integration",
+          "Reusable Component Architecture",
+          "State Management",
+          "Git",
+        ],
       },
       {
         title: "Challenges and Technical Decisions",
-        text: "To be completed: add a non-confidential technical challenge and the decision made to address it.",
+        text: "A key challenge was implementing interconnected administrative workflows while keeping the interface consistent and maintainable. I used reusable React components and API-driven data handling to support features such as customer status management, referral search and export, savings configuration, and content approval workflows. I also aligned frontend data mapping with backend response structures to ensure the interface displayed the correct information.",
       },
       {
         title: "Outcomes",
-        text: "To be completed: add a verifiable delivery or product outcome. Do not include confidential data.",
+        text: "Contributed to the delivery and enhancement of Casa Admin’s operational workflows, enabling administrative users to manage customers, savings products, referrals, transactions, verification processes, scheduled content, and SMS providers through a unified interface. Improved feature maintainability through reusable components and API integrations.",
+      },
+    ],
+  },
+  {
+    id: "smart-word-app",
+    name: "SmartWordApp",
+    url: "https://smart-word-app.vercel.app/",
+    image:
+      "https://smart-word-app.vercel.app/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-img.8c044df6.png&w=750&q=75",
+    tag: "Blockchain",
+    summary:
+      "Blockchain-enabled word game combining interactive gameplay with token-based rewards.",
+    contribution: `- Built and enhanced gameplay interfaces using Next.js, React, and TypeScript.
+- Integrated frontend interactions with smart contracts and wallet functionality.
+- Rewrote Solidity contracts and connected blockchain features to the user interface.`,
+    engineering:
+      "Frontend engineering and smart contract development across the application’s gameplay and blockchain features.",
+    technologies: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Solidity",
+      "Hardhat",
+      "RainbowKit",
+      "Celo",
+      "Celo Sepolia Testnet",
+      "Smart Contract Integration",
+    ],
+    caseStudy: [
+      {
+        title: "Project Overview",
+        text: "SmartWordApp is a blockchain-enabled word game that combines interactive gameplay with token-based rewards. I contributed across the frontend and smart contract layers, replacing the original dummy smart contract implementation with rewritten Solidity contracts and integrating the application with the blockchain ecosystem.",
+      },
+      {
+        title: "Frontend Engineering Contributions",
+        text: "Built and enhanced the application’s frontend using Next.js, React, and TypeScript. Implemented gameplay interfaces and integrated frontend interactions with smart contracts and wallet functionality. I also worked on the Solidity contracts and connected the application’s blockchain features to the user interface.",
+      },
+      {
+        title: "Technical Stack",
+        items: [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "Solidity",
+          "Hardhat",
+          "RainbowKit",
+          "Celo",
+          "Celo Sepolia Testnet",
+          "Smart Contract Integration",
+        ],
+      },
+      {
+        title: "Challenges and Technical Decisions",
+        text: "One of the key technical challenges was moving beyond the initial dummy smart contract implementation to support actual blockchain interactions. I rewrote the Solidity contracts and integrated them with the frontend, using Celo Sepolia Testnet for deployment and testing. This required coordinating frontend behavior with contract functionality and wallet interactions.",
+      },
+      {
+        title: "Outcomes",
+        text: "Replaced the original dummy smart contract implementation with rewritten Solidity contracts and deployed the blockchain components to Celo Sepolia Testnet. Delivered an integrated frontend and smart contract implementation that demonstrates practical experience across frontend engineering, blockchain development, and Web3 integration.",
       },
     ],
   },

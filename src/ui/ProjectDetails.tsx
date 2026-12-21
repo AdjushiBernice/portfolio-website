@@ -56,9 +56,21 @@ export function CaseStudy({
 }) {
   return (
     <section className="case-study" id={id} aria-labelledby={`${id}-title`}>
-      <p className="eyebrow">Fintech · Case study</p>
+      <p className="eyebrow">{project.tag} · Case study</p>
       <h2 id={`${id}-title`}>{project.name}</h2>
       <p className="case-study-intro">{project.summary}</p>
+      {project.url && (
+        <div className="boot-actions">
+          <a
+            className="solid"
+            href={project.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Visit {project.name}
+          </a>
+        </div>
+      )}
       <div className="case-study-grid">
         {sections.map((section) => (
           <article className="case-study-section" key={section.title}>

@@ -442,8 +442,8 @@ export function Site({ reducedMotion }: { reducedMotion: boolean }) {
               <p className="eyebrow">Selected projects · {pad(PROJECTS.length)}</p>
               <h2>Selected work.</h2>
               <p className="lede">
-                Product interfaces across fintech, healthcare, identity, and
-                service platforms.
+                Product interfaces across fintech, healthcare, identity,
+                services, and blockchain gaming.
               </p>
             </div>
             <div className="work-layout">
@@ -469,6 +469,11 @@ export function Site({ reducedMotion }: { reducedMotion: boolean }) {
                     >
                       View live project
                     </a>
+                    {project.caseStudy?.length ? (
+                      <a href={`#${project.id.toLowerCase()}-case-study`}>
+                        Read case study
+                      </a>
+                    ) : null}
                   </div>
                 )}
                 {!project.url && (
@@ -477,8 +482,8 @@ export function Site({ reducedMotion }: { reducedMotion: boolean }) {
                     {project.caseStudy?.length ? (
                       <>
                         {" "}
-                        <a href="#casa-case-study">
-                          Read the Casa Admin case study
+                        <a href={`#${project.id.toLowerCase()}-case-study`}>
+                          Read the {project.name} case study
                         </a>
                       </>
                     ) : null}
@@ -554,13 +559,14 @@ export function Site({ reducedMotion }: { reducedMotion: boolean }) {
                 </button>
               ))}
             </div>
-            {PROJECTS[0].caseStudy && (
+            {PROJECTS.filter((item) => item.caseStudy?.length).map((item) => (
               <CaseStudy
-                id="casa-case-study"
-                project={PROJECTS[0]}
-                sections={PROJECTS[0].caseStudy}
+                key={item.id}
+                id={`${item.id.toLowerCase()}-case-study`}
+                project={item}
+                sections={item.caseStudy!}
               />
-            )}
+            ))}
           </div>
         </section>
 
