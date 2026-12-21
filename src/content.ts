@@ -37,7 +37,7 @@ export const PROFILE = {
   github: "https://github.com/AdjushiBernice",
   resume: "/images/Adjushi_A_Favour.pdf",
   linkedin: "https://www.linkedin.com/in/favour-adjushi",
-  portrait: "/images/Picsart.jpg",
+  portrait: "/images/picture.jpg",
 };
 
 export const PROJECTS: Project[] = [
